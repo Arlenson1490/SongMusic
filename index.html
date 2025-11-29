@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SongCode Music Pro — Enhanced</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🎵 SongCode Music Pro</h1>
+      <div class="subtitle">Búsqueda inteligente · Transposición · Modo Músico</div>
+    </header>
+
+    <div class="layout">
+      <!-- Sidebar con lista de canciones -->
+      <aside class="panel">
+        <div class="searchbar">
+          <input 
+            id="searchInput" 
+            type="text" 
+            placeholder="Buscar (ej: dmd, corazón, jpss...)" 
+            autocomplete="off"
+          />
+          <button id="searchBtn">Buscar</button>
+        </div>
+
+        <div class="controls">
+          <button class="secondary small" id="showAllBtn">Todas</button>
+          <button class="secondary small" id="favoritesBtn">⭐ Favoritos</button>
+          <button class="secondary small" id="addSongBtn">➕ Añadir</button>
+          <span class="badge" id="songCount">0 canciones</span>
+        </div>
+
+        <div class="song-list" id="songList"></div>
+      </aside>
+
+      <!-- Visor principal -->
+      <main class="panel viewer" id="viewer">
+        <div class="toolbar">
+          <div class="song-title" id="songTitle">Selecciona una canción</div>
+          <button class="favorite-btn" id="favoriteBtn" title="Añadir a favoritos">★</button>
+          <button class="secondary small" id="editSongBtn" title="Editar canción">✏️ Editar</button>
+          <button class="menu-toggle" id="menuToggle" title="Abrir menú de controles">
+            ⚙️ Controles
+          </button>
+        </div>
+
+        <!-- Menú flotante desplegable -->
+        <div class="floating-menu" id="floatingMenu">
+          <div class="menu-header">
+            <span>🎸 Controles</span>
+            <button class="close-menu-btn" id="closeMenu">&times;</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-section">
+              <div class="menu-label">Transposición</div>
+              <div class="menu-controls">
+                <button class="menu-btn" id="transposeDownMenu" title="Bajar medio tono">
+                  <span class="btn-icon">🔽</span>
+                  <span class="btn-text">Tono -</span>
+                </button>
+                <button class="menu-btn" id="transposeUpMenu" title="Subir medio tono">
+                  <span class="btn-icon">🔼</span>
+                  <span class="btn-text">Tono +</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="menu-divider"></div>
+            
+            <div class="menu-section">
+              <div class="menu-label">Visualización</div>
+              <div class="menu-controls">
+                <button class="menu-btn wide" id="musicianModeBtnMenu">
+                  <span class="btn-icon">👨‍🎤</span>
+                  <span class="btn-text">Modo Músico</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="menu-divider"></div>
+            
+            <div class="menu-section">
+              <div class="menu-label">Gestión</div>
+              <div class="menu-controls">
+                <button class="menu-btn danger" id="deleteSongBtn" title="Eliminar esta canción">
+                  <span class="btn-icon">🗑️</span>
+                  <span class="btn-text">Eliminar Canción</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="songMeta" class="meta"></div>
+        <div class="lyrics-container" id="lyricsContainer">
+          <div class="empty-state">
+            <div class="empty-state-icon">🎸</div>
+            <div>Selecciona una canción de la lista para ver la letra y los acordes</div>
+            <div style="margin-top:12px; font-size:0.9rem">
+              Puedes buscar por título, artista, o usar abreviaturas como "dmd"
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal para añadir/editar canciones -->
+  <div class="modal" id="songModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Añadir Nueva Canción</h2>
+        <button class="close-btn" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="inputTitle">Título de la canción *</label>
+          <input type="text" id="inputTitle" placeholder="Ej: Dime Donde Estás" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="inputArtist">Artista *</label>
+          <input type="text" id="inputArtist" placeholder="Ej: Los Románticos" required>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputKey">Tono Original *</label>
+            <select id="inputKey">
+              <option value="C">C (Do)</option>
+              <option value="C#">C# (Do#)</option>
+              <option value="D">D (Re)</option>
+              <option value="D#">D# (Re#)</option>
+              <option value="E">E (Mi)</option>
+              <option value="F">F (Fa)</option>
+              <option value="F#">F# (Fa#)</option>
+              <option value="G">G (Sol)</option>
+              <option value="G#">G# (Sol#)</option>
+              <option value="A">A (La)</option>
+              <option value="A#">A# (La#)</option>
+              <option value="B">B (Si)</option>
+              <option value="Am">Am (La menor)</option>
+              <option value="Em">Em (Mi menor)</option>
+              <option value="Dm">Dm (Re menor)</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="inputId">ID (abreviatura) *</label>
+            <input type="text" id="inputId" placeholder="Ej: dmd" maxlength="10">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="inputLyrics">Letra con Acordes *</label>
+          <textarea 
+            id="inputLyrics" 
+            rows="10" 
+            placeholder="Escribe la letra con acordes entre corchetes:
+[C]Dime [G]donde [Am]estas
+[F]Que te vengo a [G]buscar"
+          ></textarea>
+          <div class="help-text">
+            💡 Tip: Usa [NombreAcorde] para los acordes. Ejemplo: [C], [Am], [G7]<br>
+            ✨ Las tildes se añadirán automáticamente en palabras comunes (donde → dónde, esta → está, etc.)<br>
+            🎵 Los acordes se detectarán y agregarán automáticamente si escribes la letra sin ellos
+          </div>
+          <button type="button" class="secondary small" id="autoAddChords" style="margin-top: 8px;">
+            🎼 Detectar y Agregar Acordes Automáticamente
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary" id="cancelBtn">Cancelar</button>
+        <button id="saveSongBtn">Guardar Canción</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación para eliminar -->
+  <div class="modal" id="deleteModal">
+    <div class="modal-content modal-small">
+      <div class="modal-header">
+        <h2>⚠️ Confirmar Eliminación</h2>
+        <button class="close-btn" id="closeDeleteModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 16px; color: var(--muted); line-height: 1.6;">
+          ¿Estás seguro que deseas eliminar la canción <strong id="deleteSongName"></strong>?
+        </p>
+        <p style="color: var(--danger); font-size: 0.9rem;">
+          Esta acción no se puede deshacer.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary" id="cancelDeleteBtn">Cancelar</button>
+        <button class="danger" id="confirmDeleteBtn">🗑️ Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
